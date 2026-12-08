@@ -53,9 +53,12 @@ class DependencyScanner:
               if not vulns:
                    results['safe_packages'].append({'package': name, 'version': version})
                    continue
-
+              seen = set()
               for vuln in vulns:
                    cve = next((a for a in vuln.get('aliases', []) if a.startswith('CVE-')), vuln['id'])
+                   if cve in seen:
+                        continue
+                   seen.add(cve)
                    results['vulnerabilities'].append({
                         'package': name,
                         'version': version,
