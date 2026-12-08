@@ -34,6 +34,15 @@ class DependencyScanner:
          response.raise_for_status()
          return response.json().get("vulns", [])
 
+    def get_fix_version(self, vuln: dict) -> str:
+        """Get the fixed version OSV lists for this vulnerability"""
+        for affected in vuln.get("affected", []):
+            for version_range in affected.get('ranges', []):
+                for event in version_range.get('events', []):
+                    if 'fixed' in event:
+                        return event['fixed']
+        return "Unknown"
+
     def scan_python_packages(self, target_path: str) -> Dict:
          """Scan a folder's requirements.txt and check each package against OSV"""
 
@@ -64,6 +73,7 @@ class DependencyScanner:
                         'version': version,
                         'cve': cve,
                         'severity': vuln.get('database_specific', {}).get('severity', 'UNKNOWN'),
+                        'fix_version': self.get_fix_version(vuln),
                         'description': vuln.get('summary', 'No summary provided'),
                    })
          return results

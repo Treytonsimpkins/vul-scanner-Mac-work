@@ -16,6 +16,7 @@ class Reporter:
                 output += f"\n  Package: {vuln['package']} ({vuln['version']})\n"
                 output += f"     CVE: {vuln['cve']}\n"
                 output += f"     Severity: {vuln['severity']}\n"
+                output += f"     Fix: upgrade to {vuln['fix_version']}\n"
                 output += f"     {vuln['description']}\n"
         else:
             output += "No vulnerabilities found!\n\n"
