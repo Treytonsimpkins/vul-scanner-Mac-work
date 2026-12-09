@@ -33,3 +33,22 @@ class Reporter:
 
         output += "\n" + "=" * 60 + "\n"
         return output
+
+
+
+    def format_plain_summary(self, results: Dict) -> str:
+        """Format scan results for plain English summary"""
+        if not results['recommended']:
+            return "\nGood news: no known security problems were found in your libraries. Keep your dependencies up to date to stay secure!\n"
+
+        lines = ["\nIN PLAIN ENGLISH:\n"]
+        for rec in results['recommended']:
+            lines.append(
+                f"Your project uses {rec['package']} version {rec['version']}, "
+                f"which has {rec['count']} known security problem(s). "
+            )
+            if rec['upgrade_to'] == "Unknown":
+                lines.append("No fix version is published yet, so check the advisory for workarounds.\n")
+            else:
+                lines.append(f"Updating to version {rec['upgrade_to']} should fix these problems.\n")
+        return "".join(lines)

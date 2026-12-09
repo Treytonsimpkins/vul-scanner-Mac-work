@@ -18,6 +18,7 @@ def deps(target):
     reporter = Reporter()
     report = reporter.format_cli_report(results)
     click.echo(report)
+    click.echo(reporter.format_plain_summary(results))
 
 
 if __name__ == '__main__':
