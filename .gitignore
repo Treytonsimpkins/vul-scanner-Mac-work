@@ -3,3 +3,7 @@ __pycache__/.pytest_cache/
 __pycache__/
 report.json
 clean-target/
+.pytest_cache/
+__pycache__/
+report.json
+clean-target/
