@@ -2,6 +2,7 @@
 
 A command-line tool that checks a Python project's dependencies for known security vulnerabilities. Point it at a folder with a `requirements.txt`, and it installs those packages in a temporary environment, checks each one against the [OSV database](https://osv.dev), and prints a report with the CVEs and the version to upgrade to.
 
+![Demo of the dependency scanner](docs/demo.gif)
 ## Why this exists
 
 I'm new to dependency vulnerabilities, and I wanted to learn how they're found and reported by building the tool myself. I also wanted a scanner I can run locally, so a project's dependency list doesn't have to be pasted into an online service, which matters when the code is confidential. I plan to run it regularly on my home lab so I'm checking for problems on a schedule, not only when I remember.
