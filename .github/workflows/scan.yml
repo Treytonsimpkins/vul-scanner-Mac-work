@@ -1,0 +1,26 @@
+name: Dependency scan
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install click packaging requests pytest
+
+      - name: Run tests
+        run: pytest -v
+
+      - name: Scan dependencies
+        run: python main.py deps clean-target
