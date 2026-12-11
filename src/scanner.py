@@ -37,16 +37,24 @@ class DependencyScanner:
         return response.json().get("vulns", [])
 
     def create_test_environment(self, folder: str) -> str:
-        """Create a temporary venv, install the projects's requirements, and return its Python path."""
+        """Create a temporary venv, install the project's requirements, and return its Python path."""
         env_dir = tempfile.mkdtemp(prefix="venv_")
-        subprocess.run([sys.executable, "-m", "venv", env_dir], check=True)
+        try:
+            subprocess.run([sys.executable, "-m", "venv", env_dir], check=True)
 
-        bin_dir = "Scripts" if os.name == "nt" else "bin"
-        python_path = os.path.join(env_dir, bin_dir, "python")
+            bin_dir = "Scripts" if os.name == "nt" else "bin"
+            python_path = os.path.join(env_dir, bin_dir, "python")
 
-        requirements_path = os.path.join(folder, "requirements.txt")
-        subprocess.run([python_path, "-m", "pip", "install", "-r", requirements_path], check=True)
-        return python_path 
+            requirements_path = os.path.join(folder, "requirements.txt")
+            subprocess.run(
+                [python_path, "-m", "pip", "install", "-r", requirements_path],
+                stdout=subprocess.DEVNULL,
+                check=True,
+            )
+        except Exception:
+            shutil.rmtree(env_dir, ignore_errors=True)
+            raise
+        return python_path
 
     def list_installed_packages(self, python_path: str) -> list:
         """Run pip freeze in the test environment and return (name, version) pairs."""
