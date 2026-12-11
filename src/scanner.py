@@ -3,6 +3,7 @@ import requests
 import subprocess
 import sys
 import tempfile
+import shutil
 from typing import Dict
 from packaging.version import Version, InvalidVersion
 
@@ -98,6 +99,8 @@ class DependencyScanner:
         direct_names = {name.lower() for name, _ in self.read_requirements(target_path)}
         python_path = self.create_test_environment(target_path)
         packages = self.list_installed_packages(python_path)
+        env_dir = os.path.dirname(os.path.dirname(python_path))
+        shutil.rmtree(env_dir)
         if direct_names:
             results["files_scanned"].append(os.path.join(target_path, "requirements.txt"))
 
