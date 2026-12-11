@@ -1,5 +1,8 @@
 import os
 import requests
+import subprocess
+import sys
+import tempfile
 from typing import Dict
 from packaging.version import Version, InvalidVersion
 
@@ -32,6 +35,36 @@ class DependencyScanner:
         response.raise_for_status()
         return response.json().get("vulns", [])
 
+    def create_test_environment(self, folder: str) -> str:
+        """Create a temporary venv, install the projects's requirements, and return its Python path."""
+        env_dir = tempfile.mkdtemp(prefix="venv_")
+        subprocess.run([sys.executable, "-m", "venv", env_dir], check=True)
+
+        bin_dir = "Scripts" if os.name == "nt" else "bin"
+        python_path = os.path.join(env_dir, bin_dir, "python")
+
+        requirements_path = os.path.join(folder, "requirements.txt")
+        subprocess.run([python_path, "-m", "pip", "install", "-r", requirements_path], check=True)
+        return python_path 
+
+    def list_installed_packages(self, python_path: str) -> list:
+        """Run pip freeze in the test environment and return (name, version) pairs."""
+        result = subprocess.run(
+            [python_path, "-m", "pip", "freeze"],
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        packages = []
+        for line in result.stdout.splitlines():
+            line = line.strip()
+            if not line or "==" not in line:
+                continue
+            name, version = line.split("==", 1)
+            packages.append((name.strip(), version.strip()))
+        return packages
+    
+
     def get_fix_version(self, vuln: dict) -> str:
         """Get the fixed version OSV lists for this vulnerability."""
         for affected in vuln.get("affected", []):
@@ -62,8 +95,10 @@ class DependencyScanner:
             "recommended": [],
         }
 
-        packages = self.read_requirements(target_path)
-        if packages:
+        direct_names = {name.lower() for name, _ in self.read_requirements(target_path)}
+        python_path = self.create_test_environment(target_path)
+        packages = self.list_installed_packages(python_path)
+        if direct_names:
             results["files_scanned"].append(os.path.join(target_path, "requirements.txt"))
 
         for name, version in packages:
@@ -82,6 +117,7 @@ class DependencyScanner:
                 results["vulnerabilities"].append({
                     "package": name,
                     "version": version,
+                    "direct": name.lower() in direct_names,
                     "cve": cve,
                     "severity": vuln.get("database_specific", {}).get("severity", "UNKNOWN"),
                     "fix_version": self.get_fix_version(vuln),

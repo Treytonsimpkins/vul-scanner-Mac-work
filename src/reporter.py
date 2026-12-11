@@ -14,6 +14,7 @@ class Reporter:
             output += "🐧 VULNERABILITIES FOUND:\n"
             for vuln in results['vulnerabilities']:
                 output += f"\n  Package: {vuln['package']} ({vuln['version']})\n"
+                output += f"     Type: {'Direct' if vuln['direct'] else 'Transitive'}\n"
                 output += f"     CVE: {vuln['cve']}\n"
                 output += f"     Severity: {vuln['severity']}\n"
                 output += f"     Fix: upgrade to {vuln['fix_version']}\n"
