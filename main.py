@@ -1,7 +1,9 @@
 import json
+import subprocess
 import sys
 
 import click
+import requests
 
 from src.scanner import DependencyScanner
 from src.reporter import Reporter
@@ -22,7 +24,16 @@ def deps(target, as_json):
 
     if not as_json:
         click.echo(f"Scanning dependencies in: {target}")
-    results = scanner.scan_python_packages(target)
+
+    # Exit code 2 means the scan failed, so it isn't confused with "problems found".
+    try:
+        results = scanner.scan_python_packages(target)
+    except subprocess.CalledProcessError:
+        click.echo("Error: could not install the packages. Check your internet connection and requirements.txt.", err=True)
+        sys.exit(2)
+    except requests.RequestException:
+        click.echo("Error: could not get results from the OSV database. Try again later.", err=True)
+        sys.exit(2)
 
     if as_json:
         click.echo(json.dumps(results, indent=2))
