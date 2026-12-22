@@ -65,3 +65,17 @@ def test_direct_and_transitive_labels(fake_scan, monkeypatch):
     # requests is in requirements.txt (direct); idna is only installed as a dependency.
     labels = {v["package"]: v["direct"] for v in results["vulnerabilities"]}
     assert labels == {"requests": True, "idna": False}
+
+def test_fix_version_skips_git_hashes():
+    scanner = DependencyScanner()
+    record = {
+        "affected": [{
+            "ranges": [{
+                "events": [
+                    {"introduced": "0"},
+                    {"fixed": "c45d7c49ea75133e52ab22a8e9e13173938e36ff"},
+                ]
+            }]
+        }]
+    }
+    assert scanner.get_fix_version(record) == "Unknown"

@@ -72,14 +72,17 @@ class DependencyScanner:
             name, version = line.split("==", 1)
             packages.append((name.strip(), version.strip()))
         return packages
-    
 
     def get_fix_version(self, vuln: dict) -> str:
-        """Get the fixed version OSV lists for this vulnerability."""
+        """Get the first real fixed version OSV lists for this vulnerability."""
         for affected in vuln.get("affected", []):
             for version_range in affected.get("ranges", []):
                 for event in version_range.get("events", []):
                     if "fixed" in event:
+                        try:
+                            Version(event["fixed"])
+                        except InvalidVersion:
+                            continue
                         return event["fixed"]
         return "Unknown"
 
