@@ -5,6 +5,8 @@ import sys
 import tempfile
 import shutil
 from typing import Dict
+from packaging.requirements import InvalidRequirement, Requirement
+from packaging.requirements import Requirement, InvalidRequirement
 from packaging.version import Version, InvalidVersion
 
 
@@ -24,6 +26,10 @@ class DependencyScanner:
                     continue
                 if "==" not in line:
                     print(f"Warning: '{line}' is not pinned with ==, so the version checked may not be the one you use.", file=sys.stderr)
+                    try:
+                        packages.append((Requirement(line.split(" #")[0]).name, None))
+                    except InvalidRequirement:
+                        pass
                     continue
                 name, version = line.split("==", 1)
                 packages.append((name.strip(), version.strip()))

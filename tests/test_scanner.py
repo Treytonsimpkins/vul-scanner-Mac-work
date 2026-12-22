@@ -79,6 +79,7 @@ def test_fix_version_skips_git_hashes():
         }]
     }
     assert scanner.get_fix_version(record) == "Unknown"
+
 def test_unpinned_requirements_are_reported(tmp_path, capsys):
     (tmp_path / "requirements.txt").write_text("requests>=2.0\n")
 
@@ -87,5 +88,18 @@ def test_unpinned_requirements_are_reported(tmp_path, capsys):
 
     captured = capsys.readouterr()
 
-    assert packages == []
+    assert packages == [("requests", None)]
     assert "requests>=2.0" in captured.err
+
+def test_unpinned_package_is_labeled_direct(tmp_path, monkeypatch):
+    (tmp_path / "requirements.txt").write_text("requests>=2.0\n")
+    fake_python = str(tmp_path / "env" / "bin" / "python")
+
+    scanner = DependencyScanner()
+    monkeypatch.setattr(scanner, "create_test_environment", lambda folder: fake_python)
+    monkeypatch.setattr(scanner, "list_installed_packages", lambda path: [("requests", "2.32.5")])
+    monkeypatch.setattr(scanner, "query_osv", lambda name, version: [{"id": "FAKE-1"}])
+
+    results = scanner.scan_python_packages(str(tmp_path))
+
+    assert results["vulnerabilities"][0]["direct"] is True
