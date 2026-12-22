@@ -79,3 +79,13 @@ def test_fix_version_skips_git_hashes():
         }]
     }
     assert scanner.get_fix_version(record) == "Unknown"
+def test_unpinned_requirements_are_reported(tmp_path, capsys):
+    (tmp_path / "requirements.txt").write_text("requests>=2.0\n")
+
+    scanner = DependencyScanner()
+    packages = scanner.read_requirements(str(tmp_path))
+
+    captured = capsys.readouterr()
+
+    assert packages == []
+    assert "requests>=2.0" in captured.err

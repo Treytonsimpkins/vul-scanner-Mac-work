@@ -20,7 +20,10 @@ class DependencyScanner:
         with open(path, "r") as f:
             for line in f:
                 line = line.strip()
-                if not line or line.startswith("#") or "==" not in line:
+                if not line or line.startswith("#"):
+                    continue
+                if "==" not in line:
+                    print(f"Warning: '{line}' is not pinned with ==, so it was not checked.", file=sys.stderr)
                     continue
                 name, version = line.split("==", 1)
                 packages.append((name.strip(), version.strip()))
