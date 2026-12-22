@@ -67,6 +67,5 @@ pytest -v
 
 ## What's next
 
-- GitHub Action that runs the scan on every push
 - Optional VirusTotal lookup for suspicious packages
 - Plain-English explanations of each CVE
