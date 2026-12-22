@@ -23,7 +23,7 @@ class DependencyScanner:
                 if not line or line.startswith("#"):
                     continue
                 if "==" not in line:
-                    print(f"Warning: '{line}' is not pinned with ==, so it was not checked.", file=sys.stderr)
+                    print(f"Warning: '{line}' is not pinned with ==, so the version checked may not be the one you use.", file=sys.stderr)
                     continue
                 name, version = line.split("==", 1)
                 packages.append((name.strip(), version.strip()))
@@ -112,9 +112,11 @@ class DependencyScanner:
 
         direct_names = {name.lower() for name, _ in self.read_requirements(target_path)}
         python_path = self.create_test_environment(target_path)
-        packages = self.list_installed_packages(python_path)
         env_dir = os.path.dirname(os.path.dirname(python_path))
-        shutil.rmtree(env_dir)
+        try:
+            packages = self.list_installed_packages(python_path)
+        finally:
+            shutil.rmtree(env_dir, ignore_errors=True)
         if direct_names:
             results["files_scanned"].append(os.path.join(target_path, "requirements.txt"))
 
