@@ -20,12 +20,13 @@ def deps(target, as_json):
     scanner = DependencyScanner()
     reporter = Reporter()
 
+    if not as_json:
+        click.echo(f"Scanning dependencies in: {target}")
+    results = scanner.scan_python_packages(target)
+
     if as_json:
-        results = scanner.scan_python_packages(target)
         click.echo(json.dumps(results, indent=2))
     else:
-        click.echo(f"Scanning dependencies in: {target}")
-        results = scanner.scan_python_packages(target)
         click.echo(reporter.format_cli_report(results))
         click.echo(reporter.format_plain_summary(results))
 
