@@ -28,7 +28,7 @@ class Reporter:
                 output += f"   • {rec['package']}: upgrade from {rec['version']} to {rec['upgrade_to']} (fixes {rec['count']} CVEs)\n"
 
         if results['safe_packages']:
-            output += f"\nSAFE PACKAGES ({len(results['safe_packages'])}):\n"
+            output += f"\nNO KNOWN VULNERABILITIES IDENTIFIED ({len(results['safe_packages'])}):\n"
             for pkg in results['safe_packages'][:5]:
                 output += f"   • {pkg['package']} ({pkg['version']})\n"
 

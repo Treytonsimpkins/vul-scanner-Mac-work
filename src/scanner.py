@@ -6,7 +6,6 @@ import tempfile
 import shutil
 from typing import Dict
 from packaging.requirements import InvalidRequirement, Requirement
-from packaging.requirements import Requirement, InvalidRequirement
 from packaging.version import Version, InvalidVersion
 
 
